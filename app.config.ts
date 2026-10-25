@@ -1,6 +1,12 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
 const VERSION = "1.0.1";
+const errorReportingDsn = process.env.EXPO_PUBLIC_SENTRY_DSN?.trim();
+const nativeErrorReportingEnabled =
+  Boolean(errorReportingDsn) &&
+  (process.env.EAS_BUILD_PROFILE === "production" ||
+    (process.env.EXPO_PUBLIC_ERROR_REPORTING_DEBUG === "true" &&
+      process.env.EXPO_PUBLIC_ERROR_REPORTING_ENVIRONMENT === "verification"));
 
 const getConfig = ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
@@ -23,7 +29,14 @@ const getConfig = ({ config }: ConfigContext): ExpoConfig => ({
       },
     },
     privacyManifests: {
-      NSPrivacyCollectedDataTypes: [],
+      NSPrivacyCollectedDataTypes: [
+        {
+          NSPrivacyCollectedDataType: "NSPrivacyCollectedDataTypeCrashData",
+          NSPrivacyCollectedDataTypeLinked: false,
+          NSPrivacyCollectedDataTypeTracking: false,
+          NSPrivacyCollectedDataTypePurposes: ["NSPrivacyCollectedDataTypePurposeAppFunctionality"],
+        },
+      ],
       NSPrivacyAccessedAPITypes: [
         {
           NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryUserDefaults",
@@ -46,6 +59,40 @@ const getConfig = ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     ...(config.plugins ?? []),
+    [
+      "@sentry/react-native/expo",
+      {
+        url: process.env.SENTRY_URL || "https://http--watchtrader-errors--7rqh4vysrzq7.y8cdxt7gqw.code.run/",
+        organization: process.env.SENTRY_ORG || "jonluca-apps",
+        project: process.env.SENTRY_PROJECT || "speed-browser",
+        // The native SDK must start before the JS bundle to catch startup crashes.
+        useNativeInit: nativeErrorReportingEnabled,
+        disableAutoUpload: !nativeErrorReportingEnabled || process.env.SENTRY_UPLOAD_DISABLED === "true",
+        options: {
+          dsn: errorReportingDsn || "",
+          enabled: nativeErrorReportingEnabled,
+          environment: process.env.EXPO_PUBLIC_ERROR_REPORTING_ENVIRONMENT || "production",
+          sendDefaultPii: false,
+          maxBreadcrumbs: 0,
+          tracesSampleRate: 0,
+          enableAutoBreadcrumbTracking: false,
+          sendClientReports: false,
+          enableLogs: false,
+          enableAutoSessionTracking: false,
+          enableAutoPerformanceTracing: false,
+          enableAppStartTracking: false,
+          enableNativeFramesTracking: false,
+          enableStallTracking: false,
+          enableUserInteractionTracing: false,
+          enableCaptureFailedRequests: false,
+          attachScreenshot: false,
+          attachViewHierarchy: false,
+          reportAccessibilityIdentifier: false,
+          replaysSessionSampleRate: 0,
+          replaysOnErrorSampleRate: 0,
+        },
+      },
+    ],
     [
       "expo-build-properties",
       {
@@ -75,6 +122,7 @@ const getConfig = ({ config }: ConfigContext): ExpoConfig => ({
     reactCompiler: true,
   },
   extra: {
+    errorReportingEnabled: nativeErrorReportingEnabled,
     ...config.extra,
     eas: {
       projectId: "96001efc-45a2-4466-bf5c-8b581020d805",

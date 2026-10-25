@@ -1,3 +1,5 @@
+import { withMobileErrorReporting } from "@/lib/error-reporting";
+export { ErrorBoundary } from "@/lib/error-boundary";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
@@ -8,7 +10,7 @@ import { useHasHydrated } from "@/store";
 
 void SplashScreen.preventAutoHideAsync();
 
-export default function RootLayout() {
+function RootLayout() {
   const hasHydrated = useHasHydrated();
 
   useEffect(() => {
@@ -29,3 +31,5 @@ export default function RootLayout() {
     </SafeAreaProvider>
   );
 }
+
+export default withMobileErrorReporting(RootLayout);

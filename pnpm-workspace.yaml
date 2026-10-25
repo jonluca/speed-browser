@@ -11,6 +11,18 @@ packageExtensions:
         optional: true
 
 minimumReleaseAgeExclude:
+  # Exact crash SDK and uploader versions already validated in the Watchtrader release.
+  - "@sentry/react-native@8.32.0"
+  - "@sentry/expo-upload-sourcemaps@8.32.0"
+  - "@sentry/cli@3.8.1"
+  - "@sentry/cli-darwin@3.8.1"
+  - "@sentry/cli-linux-arm64@3.8.1"
+  - "@sentry/cli-linux-arm@3.8.1"
+  - "@sentry/cli-linux-i686@3.8.1"
+  - "@sentry/cli-linux-x64@3.8.1"
+  - "@sentry/cli-win32-arm64@3.8.1"
+  - "@sentry/cli-win32-i686@3.8.1"
+  - "@sentry/cli-win32-x64@3.8.1"
   # Expo packages follow the supported SDK 57 dependency set.
   - "@expo/cli"
   - "@expo/expo-modules-macros-plugin"
@@ -78,3 +90,5 @@ minimumReleaseAgeExclude:
   - "react-native-worklets"
   - "regjsparser"
   - "semver"
+allowBuilds:
+  '@sentry/cli': true

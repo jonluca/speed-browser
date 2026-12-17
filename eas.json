@@ -7,15 +7,15 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
-      "node": "26.12.1"
+      "node": "26.15.1"
     },
     "preview": {
       "distribution": "internal",
-      "node": "26.12.1"
+      "node": "26.15.1"
     },
     "production": {
       "autoIncrement": true,
-      "node": "26.12.1",
+      "node": "26.15.1",
       "ios": {
         "image": "macos-tahoe-26.5-xcode-26.6"
       },
